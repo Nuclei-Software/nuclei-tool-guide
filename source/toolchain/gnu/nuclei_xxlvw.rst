@@ -490,65 +490,72 @@ The compiler sets the VLEN value through ``-march=*_zvl${vlen}b``, where ``vlen`
 
 .. code-block:: c
 
-    vint8m1_t __riscv_xl_vlnlp0_v_i8m1(vint8m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i8m1(vint8m1_t vs, size_t vl);
 
-    vint16m1_t __riscv_xl_vlnlp0_v_i16m1(vint16m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i16m1(vint16m1_t vs, size_t vl);
 
-    vint32m1_t __riscv_xl_vlnlp0_v_i32m1(vint32m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i32m1(vint32m1_t vs, size_t vl);
 
-    vint8m1_t __riscv_xl_vlnlp1_v_i8m1(vint8m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i8m1(vint8m1_t vs, size_t vl);
 
-    vint16m1_t __riscv_xl_vlnlp1_v_i16m1(vint16m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i16m1(vint16m1_t vs, size_t vl);
 
-    vint32m1_t __riscv_xl_vlnlp1_v_i32m1(vint32m1_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i32m1(vint32m1_t vs, size_t vl);
 
 * Intrinsics available with ``_zvl512b`` (VLEN = 512):
 
 .. code-block:: c
 
-    vint8m2_t __riscv_xl_vlnlp0_v_i8m2(vint8m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i8m2(vint8m2_t vs, size_t vl);
 
-    vint16m2_t __riscv_xl_vlnlp0_v_i16m2(vint16m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i16m2(vint16m2_t vs, size_t vl);
 
-    vint32m2_t __riscv_xl_vlnlp0_v_i32m2(vint32m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i32m2(vint32m2_t vs, size_t vl);
 
-    vint8m2_t __riscv_xl_vlnlp1_v_i8m2(vint8m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i8m2(vint8m2_t vs, size_t vl);
 
-    vint16m2_t __riscv_xl_vlnlp1_v_i16m2(vint16m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i16m2(vint16m2_t vs, size_t vl);
 
-    vint32m2_t __riscv_xl_vlnlp1_v_i32m2(vint32m2_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i32m2(vint32m2_t vs, size_t vl);
 
 * Intrinsics available with ``_zvl256b`` (VLEN = 256):
 
 .. code-block:: c
 
-    vint8m4_t __riscv_xl_vlnlp0_v_i8m4(vint8m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i8m4(vint8m4_t vs, size_t vl);
 
-    vint16m4_t __riscv_xl_vlnlp0_v_i16m4(vint16m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i16m4(vint16m4_t vs, size_t vl);
 
-    vint32m4_t __riscv_xl_vlnlp0_v_i32m4(vint32m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i32m4(vint32m4_t vs, size_t vl);
 
-    vint8m4_t __riscv_xl_vlnlp1_v_i8m4(vint8m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i8m4(vint8m4_t vs, size_t vl);
 
-    vint16m4_t __riscv_xl_vlnlp1_v_i16m4(vint16m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i16m4(vint16m4_t vs, size_t vl);
 
-    vint32m4_t __riscv_xl_vlnlp1_v_i32m4(vint32m4_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i32m4(vint32m4_t vs, size_t vl);
 
 * Intrinsics available with ``_zvl128b`` (VLEN = 128):
 
 .. code-block:: c
 
-    vint8m8_t __riscv_xl_vlnlp0_v_i8m8(vint8m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i8m8(vint8m8_t vs, size_t vl);
 
-    vint16m8_t __riscv_xl_vlnlp0_v_i16m8(vint16m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i16m8(vint16m8_t vs, size_t vl);
 
-    vint32m8_t __riscv_xl_vlnlp0_v_i32m8(vint32m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp0_v_i32m8(vint32m8_t vs, size_t vl);
 
-    vint8m8_t __riscv_xl_vlnlp1_v_i8m8(vint8m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i8m8(vint8m8_t vs, size_t vl);
 
-    vint16m8_t __riscv_xl_vlnlp1_v_i16m8(vint16m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i16m8(vint16m8_t vs, size_t vl);
 
-    vint32m8_t __riscv_xl_vlnlp1_v_i32m8(vint32m8_t vs, size_t vl);
+    void __riscv_xl_vlnlp1_v_i32m8(vint32m8_t vs, size_t vl);
+
+.. note::
+
+    On the released 2026.10 toolchain these intrinsics still have return
+    values; in the current development version the return type has already
+    been changed to ``void``.  The returned vector is not meaningful and
+    does not need to be used.
 
 .. tip::
 
