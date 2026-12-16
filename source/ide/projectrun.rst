@@ -26,6 +26,930 @@ You can also switch between debug modes through the drop-down box in the Launch 
 
 |image4|
 
+.. _ide_debug_configuration_reference:
+
+Debug Configuration Reference
+-----------------------------
+
+This chapter describes the configuration pages of each debug mode in turn: OpenOCD, J-Link, Nuclei-QEMU and Nuclei Model. Each mode has its own Main, Debugger, Startup, Source, Common and SVD Path pages; OpenOCD also has a Flash Programming page. The pages are opened with ``Run > Debug Configurations...``.
+
+OpenOCD
+~~~~~~~
+
+Main Tab
+^^^^^^^^
+
+|image94|
+
+.. list-table:: OpenOCD - Main tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Project``
+     - The CDT project associated with this debug session. It resolves ``${workspace_loc}``, build output and source directories. Select the real project that contains the ELF.
+   * - ``C/C++ Application``
+     - The ELF to debug, usually ``Debug/app.elf``. GDB uses it for ``symbol-file`` and ``load``, and it provides function names, variables, line numbers and breakpoints. Use an ELF with debug symbols, not ``.hex`` or ``.bin``, and make sure it matches the program on the target and the core width.
+   * - ``Search Project...`` / ``Browse...``
+     - Search for an executable inside the project, or select an ELF from the workspace or file system. For an external ELF, configure source path mapping on the Source tab.
+   * - ``Build (if required) before launching``
+     - Build before launch so that you do not debug a stale ELF. Keep it enabled for local development; disable it when the ELF comes from an external build.
+
+Debugger Tab
+^^^^^^^^^^^^
+
+|image95|
+
+This page controls how OpenOCD is started, how GDB is started, and whether their ports match.
+
+.. list-table:: OpenOCD - Debugger tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Start OpenOCD locally``
+     - When checked, the IDE starts OpenOCD and shows its output in the Console. When unchecked, the debugger only connects to an OpenOCD instance you started manually. Keep it enabled for local development.
+   * - ``Executable``
+     - Path to ``openocd`` / ``openocd.exe``; variables such as ``${openocd_path}`` are supported. Confirm that this build supports your adapter and RISC-V target.
+   * - ``Config options``
+     - Options passed to OpenOCD, most importantly ``-f <interface.cfg> -f <target.cfg>``. Adapt the path to your project; Makefile-based projects may use ``-f "SoC/evalsoc/Board/nuclei_fpga_eval/openocd_evalsoc.cfg"``.
+   * - ``GDB port`` / ``Telnet port`` / ``Tcl port``
+     - OpenOCD GDB port (commonly ``3333``), command channel (``4444``) and Tcl / RPC port (``6666``). The GDB port must match ``Port number`` below.
+   * - ``Allocate console``
+     - Show ``Info`` / ``Error`` logs, adapter speed and target halt messages. Enable it when diagnosing connection problems.
+   * - ``Launch Timeout``
+     - Introduced in Nuclei Studio 2025.10. Increase it when OpenOCD starts slowly and the default 10 s timeout expires.
+   * - ``Start GDB session``
+     - Start the local GDB from the IDE. The executable name is a variable such as ``${cross_prefix}gdb${cross_suffix}``; ``Actual executable`` shows the resolved path. Its architecture must match the ELF.
+   * - ``Executable name``
+     - Start the local GDB from the IDE. The executable name is a variable such as ``${cross_prefix}gdb${cross_suffix}``; ``Actual executable`` shows the resolved path. Its architecture must match the ELF.
+   * - ``Actual executable``
+     - Start the local GDB from the IDE. The executable name is a variable such as ``${cross_prefix}gdb${cross_suffix}``; ``Actual executable`` shows the resolved path. Its architecture must match the ELF.
+   * - ``Commands``
+     - Use ``set arch riscv:rv32`` on 32-bit cores and ``set arch riscv:rv64`` on 64-bit cores.
+   * - ``Other options``
+     - Extra GDB startup options such as ``set remotetimeout``. Do not enter ``target remote ...`` here.
+   * - ``Host name or IP address``
+     - Use ``localhost`` for a local server, or the real IP for a remote one. ``GDB Port number`` must equal the OpenOCD GDB port (3333) and ``Telnet Port number`` the Telnet port (4444).
+   * - ``GDB Port number``
+     - Use ``localhost`` for a local server, or the real IP for a remote one. ``GDB Port number`` must equal the OpenOCD GDB port (3333) and ``Telnet Port number`` the Telnet port (4444).
+   * - ``Telnet Port number``
+     - Use ``localhost`` for a local server, or the real IP for a remote one. ``GDB Port number`` must equal the OpenOCD GDB port (3333) and ``Telnet Port number`` the Telnet port (4444).
+   * - ``Connect to running target``
+     - Attach without reset or download. When enabled, disable reset and load options on the Startup tab.
+
+.. note::
+
+   If OpenOCD fails to start or ``Connection refused :3333`` appears, check this page first: whether OpenOCD is running, the executable path, the ``-f`` scripts, and that the GDB port and ``Port number`` are the same.
+
+Startup Tab
+^^^^^^^^^^^
+
+|image96|
+
+.. list-table:: OpenOCD - Startup tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Initial Reset`` / ``Type:``
+     - First reset of the target, with a reset type such as ``init``, ``halt`` or ``run`` and an optional delay. For bare-metal debugging, ``init`` or ``halt`` is normally used; add a delay of 0.5 to 2 seconds when the Flash controller or clock is not stable yet.
+   * - ``Enable Arm Semihosting``
+     - Enable semihosting during the session. Use it only for projects configured for semihosting; you can also add ``arm semihosting enable`` to the OpenOCD configuration file. See :ref:`How to build a project that supports Semihosting <faq_how_to_build_semihosting_project>` and :ref:`How to debug a Semihosting-enabled project with J-Link <faq_debug_semihosting_project_with_jlink>`.
+   * - ``Load symbols``
+     - Read debug information from the ELF with the GDB ``symbol-file`` command, which provides function names, variables and source line numbers. Keep it checked; even an attach-only session needs symbols.
+   * - ``Load executable``
+     - Download the program with the GDB ``load`` command and set the PC to the ELF entry point. Keep it checked for RAM debugging or when the Flash image must be updated; leave it unchecked for ROM code, Flash images that need no reprogramming, and attach-only sessions.
+   * - ``Use project binary`` / ``Use file``
+     - Reuse the ELF selected on the Main tab, or choose another file. Prefer the project binary so that all tabs use the same ELF.
+   * - ``Symbols offset (hex)``
+     - Load offsets for a raw binary or a non-standard ELF. Leave them empty or 0 for an ELF.
+   * - ``Executable offset (hex)``
+     - Load offsets for a raw binary or a non-standard ELF. Leave them empty or 0 for an ELF.
+   * - ``Set program counter at (hex)``
+     - Enter the start address for RAM debugging, a bootloader or a custom entry point. Leave it unchecked when starting from the reset vector.
+   * - ``Set breakpoint at``
+     - Set a temporary breakpoint with GDB ``tbreak`` at the first stop; the default is ``main``. Use ``_start``, ``Reset_Handler`` or an absolute address when debugging startup code.
+   * - ``Resume`` / ``Continue``
+     - Run to the first breakpoint after the startup steps. Check it to stop at ``main``; uncheck it to stop at the reset vector.
+   * - ``Pre-run / Run / Restart commands``
+     - Extra GDB commands such as ``monitor reset init``, ``monitor halt`` or ``set $pc=...``. Confirm that the target is OpenOCD before using ``monitor`` commands.
+   * - ``Debug in RAM``
+     - After a GDB reset the CPU may boot from a different address and RAM contents may be cleared, so the RAM image must be reloaded. Keep this checked when debugging a RAM image together with ``Pre-run/Restart reset``.
+   * - ``Pre-run/Restart reset`` / ``Type:``
+     - Send ``monitor reset`` to OpenOCD; the nRESET signal resets the core and usually the peripherals, and clears RAM. Keep ``Debug in RAM`` checked for RAM images.
+
+Flash Programming Tab
+^^^^^^^^^^^^^^^^^^^^^
+
+This tab exists only for OpenOCD. It configures dedicated download and erase operations, described in :ref:`Flash Programming <ide_flash_programming>` and :ref:`Flash Erase <projectrun_flash_erase>`. A normal Debug launch uses Startup's ``Load executable``; the Flash Programming page is not executed on every Debug launch.
+
+Source Tab
+^^^^^^^^^^
+
+|image97|
+
+.. list-table:: OpenOCD - Source tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Source Lookup Path``
+     - Define the source search containers and their order. By default the current project and the DWARF paths in the ELF are used; add more only when source files cannot be found.
+   * - ``Add``
+     - Define the source search containers and their order. By default the current project and the DWARF paths in the ELF are used; add more only when source files cannot be found.
+   * - ``Remove``
+     - Define the source search containers and their order. By default the current project and the DWARF paths in the ELF are used; add more only when source files cannot be found.
+   * - ``Up``
+     - Define the source search containers and their order. By default the current project and the DWARF paths in the ELF are used; add more only when source files cannot be found.
+   * - ``Down``
+     - Define the source search containers and their order. By default the current project and the DWARF paths in the ELF are used; add more only when source files cannot be found.
+   * - ``Path Mapping`` / ``Compilation Directory``
+     - Map paths of the build machine to local paths, for example ``/home/ci/build/app`` to ``D:/work/app``. Required when debugging an ELF built by CI, a Linux server or a container.
+   * - ``Workspace`` / ``Project`` / ``Absolute Path``
+     - Specify how relative source paths are resolved. Use Workspace / Project for local sources and Absolute Path for external SDKs.
+   * - ``Search for duplicate source files``
+     - Choose a strategy when several files have the same name. Watch the order when several ``main.c`` or ``startup.c`` copies exist.
+
+If the debugger stops in assembly instead of source, first check that the ELF was built with ``-g``, then check path mapping.
+
+Common Tab
+^^^^^^^^^^
+
+|image98|
+
+.. list-table:: OpenOCD - Common tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Save as -> Local file`` / ``Shared file``
+     - Store the ``.launch`` file in workspace metadata (local only) or in the project (shareable with the team). Prefer ``${workspace_loc}`` instead of hardcoded paths.
+   * - ``Display in favorites menu``
+     - Add the configuration to the Run / Debug drop-down menu.
+   * - ``Allocate Console`` / ``Show Console``
+     - Show OpenOCD, GDB and firmware UART output. Enable it when troubleshooting.
+   * - ``Launch in background``
+     - Do not block the UI during launch. Recommended; disable it temporarily when diagnosing startup errors.
+   * - ``Encoding``
+     - Console input / output encoding. Use ``UTF-8`` when Chinese logs appear garbled.
+   * - ``Standard Input / Output``
+     - Connect stdin or redirect output to a file when logs are very large.
+
+SVD Path Tab
+^^^^^^^^^^^^
+
+|image99|
+
+.. list-table:: OpenOCD - SVD Path tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``SVD file / Path``
+     - CMSIS-SVD XML describing peripheral register addresses, bit fields, reset values and descriptions. Use ``${workspace_loc:/...}`` instead of a personal absolute path.
+   * - ``Browse...`` / ``Variables...``
+     - Select the file or insert an Eclipse variable; useful for configurations shared in a team.
+   * - ``Enable / Use SVD``
+     - Enable SVD parsing. Disable it for pure source-level debugging.
+   * - ``Refresh / Reload``
+     - Reload the SVD after editing bit-field definitions.
+
+The SVD must match the exact chip: different members of a family may have different Flash / RAM bases or peripherals. It does not affect the connection, CPU registers, memory or breakpoints; an invalid path only shows up in the Peripherals view.
+
+Recommended settings (OpenOCD)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Main: select the board project and ``Debug/app.elf``; enable build before launch.
+* Debugger: start OpenOCD locally, point ``Config options`` to the board ``.cfg`` file, keep ``GDB port = 3333``, connect to ``localhost:3333``, and use a GDB matching the ELF architecture (``set arch riscv:rv32`` / ``set arch riscv:rv64``).
+* Startup: use ``init`` or ``halt`` as the first reset with a short delay if needed; keep ``Load symbols`` on, keep ``Load executable`` on when the program must be updated, and use the project binary so that Startup and Main use the same ELF; set the breakpoint to ``main`` and enable ``Resume``. For RAM images enable ``Debug in RAM``; for attach-only sessions turn off reset and load.
+
+Troubleshooting (OpenOCD)
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table:: OpenOCD symptoms and first checks
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Symptom
+     - First checks
+   * - ``Connection refused :3333``
+     - OpenOCD did not start, the GDB port and remote port differ, or ``Start OpenOCD locally`` is off with no external server running.
+   * - ``unable to open ftdi device``
+     - The OpenOCD interface script, driver, USB permissions and adapter serial number.
+   * - ``no device found``
+     - The OpenOCD interface script, driver, USB permissions and adapter serial number.
+   * - ``Error: target not halted`` / ``timeout``
+     - The Startup reset type and delay, ``reset_config`` in the target configuration and the SRST connection.
+   * - ``Remote 'g' packet reply is too long``
+     - The GDB client architecture does not match the ELF / target; use the matching RV32 or RV64 GDB.
+   * - Stops in assembly, no source
+     - The ELF has no ``-g``, Main points to the wrong ELF, or the Source tab lacks path mapping.
+   * - Variables shown as ``<optimized out>``
+     - Build with a low optimization level such as ``-O0 -g3``.
+   * - Flash not updated
+     - Whether Startup's ``Load executable`` is checked, whether the Flash page ran in download mode, and whether resets conflict.
+   * - Peripherals view empty or wrong addresses
+     - The SVD path is empty or invalid, or the SVD does not match the chip.
+
+J-Link
+~~~~~~
+
+Main Tab
+^^^^^^^^
+
+|image100|
+
+.. list-table:: J-Link - Main tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Project``
+     - The CDT project associated with this debug session. It resolves ``${workspace_loc}``, build output and source directories. Select the real project that contains the ELF.
+   * - ``C/C++ Application``
+     - The ELF to debug, usually ``Debug/app.elf``. Use an ELF with debug symbols, not ``.hex`` or ``.bin``; for J-Link the ELF architecture must match the real chip (an RV32 board must not use an RV64 ELF, and vice versa).
+   * - ``Search Project...`` / ``Browse...``
+     - Search inside the project, or select an ELF from the workspace / file system. For an external ELF, configure path mapping on the Source tab.
+   * - ``Build (if required) before launching``
+     - Build before launch to avoid a stale ELF. Keep it on for local iteration.
+
+Debugger Tab
+^^^^^^^^^^^^
+
+|image101|
+
+This page configures the ``JLinkGDBServer`` / ``JLinkGDBServerCL`` process and then connects GDB to it.
+
+.. list-table:: J-Link - Debugger tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Start the J-Link GDB server locally``
+     - Start the J-Link GDB Server from the IDE. Keep it enabled for local USB debugging.
+   * - ``Executable path`` / ``Actual executable``
+     - Path to the J-Link GDB server, for example ``${jlink_path}/gdbserver``; ``Actual executable`` shows the resolved path such as ``JLinkGDBServerCL.exe``.
+   * - ``Device name``
+     - The target device known to J-Link, for example ``N307`` or ``GD32VF103VBT6``. It determines the flash algorithm, register description, reset strategy and memory map. Verify it with J-Link Commander if unsure.
+   * - ``Interface``
+     - ``SWD``, ``JTAG`` or ``CJTAG``. It must match the board wiring; a wrong choice gives ``Cannot connect to target``.
+   * - ``Initial speed``
+     - ``Auto``, ``Adaptive`` or ``Fixed`` kHz. Lower it to ``1000 kHz`` or ``400 kHz`` when cables are long or the board clock is unstable.
+   * - ``Endian``
+     - Target byte order. RISC-V targets are normally ``Little``.
+   * - ``Connection: USB / IP``
+     - Choose USB (with the probe serial number in the field) or IP (with the remote server address). Fill in the ID in multi-probe setups.
+   * - ``IP`` / ``Host``
+     - Leave empty or ``localhost`` for a local USB probe; enter the real IP for J-Link Remote Server and check the firewall.
+   * - ``GDB port`` / ``SWO port`` / ``Telnet port``
+     - Ports of the J-Link GDB Server, commonly ``2331``, ``2332`` and ``2333``. ``GDB port`` must match ``Port number`` below.
+   * - ``SWO`` / ``RTT`` / ``Log`` / ``Silent``
+     - SEGGER trace, RTT and logging options. Enable them only when the firmware also initializes the corresponding feature.
+   * - ``Other options``
+     - Extra J-Link GDB Server arguments. OpenOCD ``-f`` files do not apply here, and ``target remote`` must not be entered here.
+   * - ``GDB Client Setup`` (``Executable name``
+     - Start the local GDB with an executable whose architecture matches the ELF (for example ``riscv64-unknown-elf-gdb``); ``Actual executable`` shows the resolved path.
+   * - ``Actual executable``)
+     - Start the local GDB with an executable whose architecture matches the ELF (for example ``riscv64-unknown-elf-gdb``); ``Actual executable`` shows the resolved path.
+   * - ``Host name or IP address`` / ``Port number``
+     - ``localhost`` for a local server, or the real IP for a remote one. The port must equal the J-Link server port, commonly ``2331``.
+   * - ``Connect to running target``
+     - Attach without reset or download. When enabled, disable reset and load options on the Startup tab.
+
+Startup Tab
+^^^^^^^^^^^
+
+|image102|
+
+.. list-table:: J-Link - Startup tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Initial Reset and Halt`` / ``Low speed:``
+     - Halt the CPU in a known state before downloading. ``Low speed`` (for example 1000 kHz) reduces the JTAG/SWD clock during reset. Keep only one first reset.
+   * - ``Load symbols`` / ``Load executable``
+     - Read the ELF symbol table, and optionally download the program. Keep ``Load symbols`` checked; use ``Load executable`` when the board program must be updated.
+   * - ``Use project binary``
+     - Reuse the Main tab's C/C++ Application so that Main, Debugger and Startup do not point to different ELFs.
+   * - ``Symbols offset (hex)``
+     - Load offsets for a raw binary. Leave them empty or 0 for an ELF.
+   * - ``Executable offset (hex)``
+     - Load offsets for a raw binary. Leave them empty or 0 for an ELF.
+   * - ``Set program counter at (hex)``
+     - Enter the start address for RAM debugging, a bootloader or a custom entry point. Leave it unchecked when starting from the reset vector.
+   * - ``Set breakpoint at``
+     - ``main`` for application debugging, ``Reset_Handler`` for startup assembly, or leave empty with Resume off to stop at the first reset instruction.
+   * - ``Resume`` / ``Continue``
+     - Run to the first breakpoint after the startup sequence. Uncheck it to stop at the reset vector.
+   * - ``Pre-run / Run / Restart commands``
+     - Extra GDB commands such as ``monitor halt`` or ``set remotetimeout 10``. Confirm the server supports the command.
+   * - ``RAM application (reload after each reset/restart)``
+     - Reload the program after every reset. Keep it checked for RAM applications.
+   * - ``Enable flash breakpoints``
+     - Optional SEGGER features. SWO is available only with the SWD interface and when the firmware initializes SWO.
+   * - ``Enable semihosting``
+     - Optional SEGGER features. SWO is available only with the SWD interface and when the firmware initializes SWO.
+   * - ``Enable SWO``
+     - Optional SEGGER features. SWO is available only with the SWD interface and when the firmware initializes SWO.
+
+J-Link has no Flash Programming page. Programming and erase are normally done with Startup's ``Load executable``, J-Flash, J-Link Commander or custom ``monitor`` commands.
+
+Source Tab
+^^^^^^^^^^
+
+|image103|
+
+.. list-table:: J-Link - Source tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Source Lookup Path``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Add``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Remove``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Up``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Down``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Path Mapping`` / ``Compilation Directory``
+     - Map build-machine paths to local paths, for example ``/home/ci/build/app`` to ``D:/work/app``. Required for CI / server / container builds.
+   * - ``Workspace`` / ``Project`` / ``Absolute Path``
+     - Use Workspace / Project for local sources and Absolute Path for external SDKs.
+   * - ``Search for duplicate source files``
+     - Watch the order when several files share the same name.
+
+If the debugger stops in assembly instead of source, check the ELF's ``-g`` flag and path mapping.
+
+Common Tab
+^^^^^^^^^^
+
+|image104|
+
+.. list-table:: J-Link - Common tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Save as -> Local file`` / ``Shared file``
+     - Store the ``.launch`` file locally or in the project for team reuse. Prefer ``${workspace_loc}``.
+   * - ``Display in favorites menu``
+     - Add the configuration to the Run / Debug drop-down menu.
+   * - ``Allocate Console`` / ``Show Console``
+     - Show server, GDB and firmware UART / RTT output. Enable it when troubleshooting.
+   * - ``Launch in background``
+     - Do not block the UI during launch.
+   * - ``Encoding``
+     - Console encoding; use ``UTF-8`` for garbled Chinese logs.
+   * - ``Standard Input / Output``
+     - Redirect output to a file when logs are too large.
+
+SVD Path Tab
+^^^^^^^^^^^^
+
+|image105|
+
+.. list-table:: J-Link - SVD Path tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``SVD file / Path``
+     - CMSIS-SVD XML for the exact chip, used by the Peripherals and Memory views. Use variables instead of a personal absolute path.
+   * - ``Browse...`` / ``Variables...``
+     - Select the file or insert an Eclipse variable.
+   * - ``Enable / Use SVD`` / ``Refresh / Reload``
+     - Enable parsing, and reload after editing bit-field definitions.
+
+SVD does not participate in the connection and cannot create peripherals the chip does not implement. Leave it empty for pure source-level debugging.
+
+Recommended settings (J-Link)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Main: select the board project and ``Debug/app.elf``; keep Build before launch enabled.
+* Debugger: start the J-Link GDB Server locally, set the actual RISC-V device and JTAG / SWD interface, use ``1000 kHz`` while troubleshooting, keep ``GDB port = 2331``, and connect to ``localhost:2331`` with a GDB matching the ELF architecture.
+* Startup: set the reset to ``reset halt``, keep ``Load symbols`` on, use ``Load executable`` when updating the program, set the breakpoint to ``main`` and enable ``Resume``.
+
+Troubleshooting (J-Link)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table:: J-Link symptoms and first checks
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Symptom
+     - First checks
+   * - ``Connection refused localhost:2331``
+     - The server did not start, the port is not 2331, the probe is in use, or the driver / firewall blocks it.
+   * - ``Cannot connect to target`` / ``Unknown device``
+     - Device, Interface, Speed, serial number and probe firmware / driver. Verify with J-Link Commander first.
+   * - ``Remote 'g' packet reply is too long``
+     - The GDB architecture does not match the ELF / target.
+   * - Stops in assembly, no source
+     - ELF ``-g``, CI path mapping, and whether Main / Debugger / Startup use the same ELF.
+   * - The ``main`` breakpoint is not hit
+     - Resume is off, the symbol does not exist, the ELF differs from the loaded image, or a duplicate ``load`` overwrote memory.
+   * - The board resets repeatedly / clock is unstable
+     - Keep only one first reset and, if needed, one after-load reset.
+   * - Flash Programming tab missing
+     - Expected: use Startup's ``Load executable``, J-Flash, J-Link Commander or a script.
+
+Nuclei-QEMU
+~~~~~~~~~~~
+
+Main Tab
+^^^^^^^^
+
+|image106|
+
+.. list-table:: Nuclei-QEMU - Main tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Project``
+     - The CDT project associated with this debug session. It resolves ``${workspace_loc}``, build output and source directories. Select the real project that contains the ELF.
+   * - ``C/C++ Application``
+     - The ELF to debug, usually ``Debug/app.elf``. Use an ELF with debug symbols whose architecture matches the QEMU binary.
+   * - ``Search Project...`` / ``Browse...``
+     - Search inside the project, or select an ELF from the workspace / file system.
+   * - ``Build (if required) before launching``
+     - Build before launch to avoid a stale ELF.
+
+Make sure the Main tab, the Debugger tab's ``Download`` selection and Startup use the same ELF: otherwise symbols, breakpoints and the executed image differ.
+
+Debugger Tab
+^^^^^^^^^^^^
+
+|image107|
+
+This page builds the QEMU command line and makes QEMU expose a GDB stub.
+
+.. list-table:: Nuclei-QEMU - Debugger tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Start QEMU locally``
+     - Start QEMU from the IDE. Keep it enabled for normal use.
+   * - ``Executable path``
+     - Path to ``qemu-system-riscv32`` / ``qemu-system-riscv64``; ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary. The QEMU width must match the ELF.
+   * - ``Prefer the xpacks/.bin path``
+     - Path to ``qemu-system-riscv32`` / ``qemu-system-riscv64``; ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary. The QEMU width must match the ELF.
+   * - ``Actual executable``
+     - Path to ``qemu-system-riscv32`` / ``qemu-system-riscv64``; ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary. The QEMU width must match the ELF.
+   * - ``Use Nuclei Property``
+     - Reuse the Nuclei project properties for the core configuration. Disable it to enter the settings manually.
+   * - ``Machine Bit``
+     - The QEMU binary width and the virtual board, which define the memory map, UART, interrupt controller and Flash / RAM layout. They must match the linker script.
+   * - ``Board name``
+     - The QEMU binary width and the virtual board, which define the memory map, UART, interrupt controller and Flash / RAM layout. They must match the linker script.
+   * - ``Extra Board Option(-M)``
+     - The QEMU binary width and the virtual board, which define the memory map, UART, interrupt controller and Flash / RAM layout. They must match the linker script.
+   * - ``Nuclei RISC-V Core``
+     - Core model and CPU options. Align them with the project's ``-march`` / ``-mabi``; an unsupported extension raises an illegal instruction exception.
+   * - ``Extra CPU Option(-cpu)``
+     - Core model and CPU options. Align them with the project's ``-march`` / ``-mabi``; an unsupported extension raises an illegal instruction exception.
+   * - ``Nuclei SMP Count``
+     - Number of simulated cores; it must match the ELF and the model configuration.
+   * - ``Download`` / ``R/W length``
+     - Download target (for example ``ilm``) and read / write length, which must match the linker script.
+   * - ``Other Extensions``
+     - Additional ISA extensions. A missing extension causes an illegal instruction exception at the first instruction that uses it.
+   * - ``GDB port``
+     - Commonly ``1234``; it is passed to QEMU as ``-gdb tcp::<port>`` in the generated command line.
+   * - ``More options``
+     - Extra QEMU arguments. The example configuration uses ``-serial stdio -nodefaults -S -icount shift=0``: ``-S`` pauses QEMU until GDB connects and ``-serial stdio`` routes the virtual UART to the console.
+   * - ``Enable semihosting`` / ``Command line``
+     - Enable semihosting I/O and pass its command line. Use it only when both QEMU and the firmware support it.
+   * - ``Delay (seconds)``
+     - Wait before the debugger connects. Increase it when QEMU starts slowly.
+   * - ``Allocate console for QEMU``
+     - Show QEMU logs, errors and firmware UART output. Enable it when troubleshooting.
+   * - ``Full qemu command line``
+     - Read-only view of the final QEMU command; use it to verify the assembled options.
+   * - ``GDB Client Setup`` (``Executable name``
+     - Start the local GDB with an architecture matching the ELF; ``Actual executable`` shows the resolved path.
+   * - ``Actual executable``
+     - Start the local GDB with an architecture matching the ELF; ``Actual executable`` shows the resolved path.
+   * - ``Other options``)
+     - Start the local GDB with an architecture matching the ELF; ``Actual executable`` shows the resolved path.
+   * - ``Remote Target`` (``Host name or IP address``
+     - Use ``localhost`` and the GDB port above so GDB connects to the QEMU stub.
+   * - ``Port number``)
+     - Use ``localhost`` and the GDB port above so GDB connects to the QEMU stub.
+
+QEMU has no JTAG speed, serial number or device name, and no real Flash sectors. Options with such names are reused controls and should be understood as QEMU command-line parameters.
+
+Startup Tab
+^^^^^^^^^^^
+
+|image108|
+
+.. list-table:: Nuclei-QEMU - Startup tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Initial Reset``
+     - Usually none when QEMU is started with ``-S``. Do not combine a reset with a program load unless required.
+   * - ``Load symbols``
+     - Keep it checked so GDB can map addresses to functions and source lines.
+   * - ``Load executable``
+     - Disable it when QEMU already loaded the ELF; otherwise the image is written twice. Enable it only when QEMU did not load a program image.
+   * - ``Use project binary``
+     - Reuse the Main tab's C/C++ Application so that all tabs use the same ELF.
+   * - ``Symbols offset (hex)``
+     - Load offsets for a raw binary or a non-standard ELF. Leave them empty or 0 for an ELF.
+   * - ``Executable offset (hex)``
+     - Load offsets for a raw binary or a non-standard ELF. Leave them empty or 0 for an ELF.
+   * - ``Set program counter at (hex)``
+     - Enter the start address for RAM debugging or a custom entry point. Normally left unchecked; the virtual board determines the reset vector.
+   * - ``Set breakpoint at``
+     - ``main`` for application debugging, ``Reset_Handler`` for startup code, or empty with Resume off to stop at the first instruction.
+   * - ``Resume`` / ``Continue``
+     - Run to the first breakpoint. Uncheck it to stop at the entry point.
+   * - ``Pre-run / Run / Restart commands``
+     - Extra GDB commands. QEMU may not support hardware-debugger-style ``monitor ...`` commands; check the console output first.
+   * - ``Debug in RAM``
+     - QEMU uses a memory image, so this distinction is normally unnecessary.
+
+Source Tab
+^^^^^^^^^^
+
+|image109|
+
+.. list-table:: Nuclei-QEMU - Source tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Source Lookup Path``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Add``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Remove``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Up``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Down``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Path Mapping`` / ``Compilation Directory``
+     - Map build-machine paths to local paths. Required when the ELF was built by CI on Linux and you debug on Windows.
+   * - ``Workspace`` / ``Project`` / ``Absolute Path``
+     - Use Workspace / Project for local sources and Absolute Path for external SDKs.
+   * - ``Search for duplicate source files``
+     - Watch the order when several files share the same name.
+
+Common Tab
+^^^^^^^^^^
+
+|image110|
+
+.. list-table:: Nuclei-QEMU - Common tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Save as -> Local file`` / ``Shared file``
+     - Store the ``.launch`` file locally or in the project for team reuse. Prefer ``${workspace_loc}``.
+   * - ``Display in favorites menu``
+     - Add the configuration to the Run / Debug drop-down menu.
+   * - ``Allocate Console`` / ``Show Console``
+     - Show QEMU, GDB and firmware UART output, including ``printf``.
+   * - ``Launch in background``
+     - Do not block the UI during launch.
+   * - ``Encoding``
+     - Console encoding; use ``UTF-8`` for garbled Chinese logs.
+   * - ``Standard Input / Output``
+     - Redirect UART output to a file when it floods the console.
+
+SVD Path Tab
+^^^^^^^^^^^^
+
+|image111|
+
+.. list-table:: Nuclei-QEMU - SVD Path tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``SVD file / Path``
+     - CMSIS-SVD XML for the virtual board, used by the Peripherals and Memory views. Leave it empty if none is available.
+   * - ``Browse...`` / ``Variables...``
+     - Select the file or insert an Eclipse variable.
+   * - ``Enable / Use SVD`` / ``Refresh / Reload``
+     - Enable parsing, and reload after editing bit-field definitions.
+
+SVD does not participate in the connection and cannot create peripherals the virtual board does not emulate.
+
+Recommended settings (Nuclei-QEMU)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Main: select ``Debug/app.elf``; keep Build before launch enabled.
+* Debugger: start QEMU locally, select ``Machine Bit`` / ``Board name`` / ``Nuclei RISC-V Core`` and ``Download``; keep ``GDB port = 1234``, add ``-serial stdio -nodefaults -S -icount shift=0`` in ``More options``, and connect to ``localhost:1234`` with a GDB matching the ELF architecture.
+* Startup: use no initial reset, keep ``Load symbols`` and ``Load executable`` on with the project binary, set the breakpoint to ``main`` and enable ``Continue``.
+
+Troubleshooting (Nuclei-QEMU)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table:: Nuclei-QEMU symptoms and first checks
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Symptom
+     - First checks
+   * - ``Connection refused :1234``
+     - QEMU exited, ``-gdb tcp::1234`` is missing, the port is in use, or ``-S`` is not configured.
+   * - QEMU exits immediately
+     - The board / CPU options, ELF paths and working directory.
+   * - Program runs past ``main`` immediately
+     - Enable ``-S`` / ``Pause at startup``.
+   * - Duplicate ``load`` or strange breakpoints
+     - Choose one loading path: QEMU ``Download`` plus GDB ``Load symbols``, or GDB ``load`` with Download unset.
+   * - Stops in assembly, no source
+     - ELF ``-g``, path mapping for CI builds, and whether Main, Download and Startup use the same ELF.
+   * - Flash Programming tab missing
+     - Expected: QEMU has no real Flash sectors. Use the ``Download`` setting on the Debugger tab or Startup's ``Load executable``.
+
+Model
+~~~~~
+
+Main Tab
+^^^^^^^^
+
+|image112|
+
+.. list-table:: Model - Main tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Project``
+     - The CDT project associated with this debug session. It resolves ``${workspace_loc}``, build output and source directories. Select the real project that contains the ELF.
+   * - ``C/C++ Application``
+     - The ELF to debug, usually ``Debug/app.elf``. Its architecture and ISA extensions must match the model configuration.
+   * - ``Search Project...`` / ``Browse...``
+     - Search inside the project, or select an ELF from the workspace / file system.
+   * - ``Build (if required) before launching``
+     - Build before launch to avoid a stale ELF.
+
+A common mistake is a model configured for RV64 + Vector with an RV32 ELF, or an ELF using an extension the model does not implement: even if GDB connects, an exception occurs at the first unsupported instruction.
+
+Debugger Tab
+^^^^^^^^^^^^
+
+|image113|
+
+This page builds the command line of the model runner and makes the model expose a GDB stub.
+
+.. list-table:: Model - Debugger tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Start Nuclei Model locally``
+     - Start the model runner from the IDE. Keep it enabled for normal use.
+   * - ``Executable path``
+     - Path to the model process (for example ``${nucleimodel_path}/${nucleimodel_executable}``); ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary.
+   * - ``Prefer the xpacks/.bin path``
+     - Path to the model process (for example ``${nucleimodel_path}/${nucleimodel_executable}``); ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary.
+   * - ``Actual executable``
+     - Path to the model process (for example ``${nucleimodel_path}/${nucleimodel_executable}``); ``Actual executable`` shows the resolved path. Enable the xpacks path option to use the bundled binary.
+   * - ``Use Nuclei Property``
+     - Reuse the Nuclei project properties for the core configuration. Disable it to enter the settings manually.
+   * - ``Nuclei RISC-V Core``
+     - Core model, extra extensions, core count and download mode from the Nuclei properties. The implemented ISA must cover the ELF's ``-march``.
+   * - ``Other Extensions``
+     - Core model, extra extensions, core count and download mode from the Nuclei properties. The implemented ISA must cover the ELF's ``-march``.
+   * - ``Nuclei SMP Count``
+     - Core model, extra extensions, core count and download mode from the Nuclei properties. The implemented ISA must cover the ELF's ``-march``.
+   * - ``Download``
+     - Core model, extra extensions, core count and download mode from the Nuclei properties. The implemented ISA must cover the ELF's ``-march``.
+   * - ``R/W length``
+     - Read / write length used by the model, which must match the linker script.
+   * - ``Enable Nuclei Model RVTrace``
+     - Enable RVTrace and set its trace file path. Disable it for normal debugging to avoid huge trace files.
+   * - ``Time out``
+     - Model runner timeout in seconds. Increase it when the model starts slowly.
+   * - ``GDB port``
+     - Commonly ``1234``; it is passed to the model as ``-gdb=<port>`` in ``Full Nuclei Model command line``.
+   * - ``More options``
+     - Extra runner arguments. The example configuration uses ``--gprof=1 --flame=1``; use only options supported by your runner.
+   * - ``Do not open graphic windows``
+     - Run the model headlessly and optionally wait before the debugger connects.
+   * - ``Delay (seconds)``
+     - Run the model headlessly and optionally wait before the debugger connects.
+   * - ``Allocate console for Nuclei Model``
+     - Show model logs and trace output. Enable verbose logging only while troubleshooting.
+   * - ``Extra verbose``
+     - Show model logs and trace output. Enable verbose logging only while troubleshooting.
+   * - ``Full Nuclei Model command line``
+     - Read-only view of the final model command; use it to verify the assembled options.
+   * - ``GDB Client Setup`` (``Executable name``
+     - Start the local GDB with an architecture matching the ELF.
+   * - ``Actual executable``
+     - Start the local GDB with an architecture matching the ELF.
+   * - ``Other options``)
+     - Start the local GDB with an architecture matching the ELF.
+   * - ``Remote Target`` (``Host name or IP address``
+     - Use ``localhost`` and the GDB port above so GDB connects to the model stub.
+   * - ``Port number``)
+     - Use ``localhost`` and the GDB port above so GDB connects to the model stub.
+
+Model has no physical probe serial number and no standard QEMU-style ``-M`` / ``-cpu`` arguments; its options depend entirely on the runner. Check the final command line in the Console.
+
+Startup Tab
+^^^^^^^^^^^
+
+|image114|
+
+.. list-table:: Model - Startup tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Initial Reset``
+     - Enable only if the runner implements a reset; otherwise leave it empty.
+   * - ``Load symbols``
+     - Keep it checked even when the runner already loaded the ELF.
+   * - ``Load executable``
+     - Disable it when the runner loaded the ELF through an image / ``--elf`` option; otherwise let GDB ``load`` the program.
+   * - ``Use project binary``
+     - Reuse the ELF selected on the Main tab.
+   * - ``Symbols offset (hex)``
+     - Load offsets for a raw binary. Leave them empty or 0 for an ELF.
+   * - ``Executable offset (hex)``
+     - Load offsets for a raw binary. Leave them empty or 0 for an ELF.
+   * - ``Set program counter at (hex)``
+     - Enter the start address for RAM debugging or a custom entry point. Normally left unchecked.
+   * - ``Set breakpoint at``
+     - ``main`` for application debugging, ``Reset_Handler`` for startup code, or empty with Resume off to stop at the first instruction.
+   * - ``Resume`` / ``Continue``
+     - Run to the first breakpoint. Uncheck it to stop at the entry point.
+   * - ``Pre-run / Run / Restart commands``
+     - Extra GDB commands. A model may not support hardware-debugger-style ``monitor ...`` commands; check the console output first.
+   * - ``Debug in RAM``
+     - A model is a memory image, so this distinction is normally unnecessary.
+
+Source Tab
+^^^^^^^^^^
+
+|image115|
+
+.. list-table:: Model - Source tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Source Lookup Path``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Add``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Remove``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Up``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Down``
+     - Define the source search containers and their order. The current project and the DWARF paths in the ELF are used by default.
+   * - ``Path Mapping`` / ``Compilation Directory``
+     - Map build-machine paths to local paths. Required when the ELF was built by CI on Linux and you debug on Windows.
+   * - ``Workspace`` / ``Project`` / ``Absolute Path``
+     - Use Workspace / Project for local sources and Absolute Path for external SDKs.
+   * - ``Search for duplicate source files``
+     - Watch the order when several files share the same name.
+
+Common Tab
+^^^^^^^^^^
+
+|image116|
+
+.. list-table:: Model - Common tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``Save as -> Local file`` / ``Shared file``
+     - Store the ``.launch`` file locally or in the project for team reuse. Prefer ``${workspace_loc}``.
+   * - ``Display in favorites menu``
+     - Add the configuration to the Run / Debug drop-down menu.
+   * - ``Allocate Console`` / ``Show Console``
+     - Show runner, GDB, model trace and firmware UART output. Enable it when troubleshooting.
+   * - ``Launch in background``
+     - Do not block the UI during launch.
+   * - ``Encoding``
+     - Console encoding; use ``UTF-8`` for garbled Chinese logs.
+   * - ``Standard Input / Output``
+     - Redirect trace / UART output to a file when it floods the console.
+
+SVD Path Tab
+^^^^^^^^^^^^
+
+|image117|
+
+.. list-table:: Model - SVD Path tab
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Option
+     - Purpose and recommendation
+   * - ``SVD file / Path``
+     - CMSIS-SVD XML for the model's virtual peripherals, used by the Peripherals and Memory views. Leave it empty if none is available.
+   * - ``Browse...`` / ``Variables...``
+     - Select the file or insert an Eclipse variable.
+   * - ``Enable / Use SVD`` / ``Refresh / Reload``
+     - Enable parsing, and reload after editing bit-field definitions.
+
+SVD does not participate in the connection and cannot create peripherals the model does not emulate.
+
+Recommended settings (Model)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Main: select ``Debug/app.elf``; keep Build before launch enabled.
+* Debugger: start the model locally, select ``Nuclei RISC-V Core`` / ``Download`` / ``R/W length``, keep ``GDB port = 1234``, and connect to ``localhost:1234`` with a GDB matching the ELF architecture. Enable ``RVTrace`` only when you need a trace file.
+* Startup: use no initial reset, keep ``Load symbols`` and ``Load executable`` on with the project binary, set the breakpoint to ``main`` and enable ``Continue``.
+* Source: configure path mapping when the ELF was built by CI.
+
+Troubleshooting (Model)
+^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table:: Model symptoms and first checks
+   :class: config-table
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Symptom
+     - First checks
+   * - ``Connection refused :1234``
+     - The runner exited, ``--gdb-port`` is missing, the port is in use, or Wait for GDB is not configured.
+   * - Model exits immediately
+     - Config and working directory paths, unrecognized runner options, and ISA / memory-map mismatches.
+   * - Program runs past ``main`` immediately
+     - Enable ``Start paused`` / ``Wait for GDB``.
+   * - Duplicate ``load`` or strange breakpoints
+     - Choose one loading path: runner image plus ``Load symbols``, or GDB ``load`` without the image option.
+   * - Stops in assembly, no source
+     - ELF ``-g``, path mapping for CI builds, and whether Main, the model image and Startup use the same ELF.
+   * - Huge model logs / UI stalls
+     - Turn off trace or lower the log level, and redirect standard output to a file on the Common tab.
+   * - Flash Programming tab missing
+     - Expected: use the runner image option, Startup's ``Load executable`` or a script.
+
+
 .. _ide_projectrun_3:
 
 Debugging and Running a Project with the HummingBird Debugger and OpenOCD
@@ -183,56 +1107,18 @@ Select the Startup tab of the debug configuration ``hello_world_demo Debug``, an
 
 When the configuration is complete, click ``Apply`` at the bottom right to save the settings.
 
-Each Startup setting in the Debug Configuration is described in detail below. These settings are ultimately implemented as GDB commands and are executed in the order listed.
+All these settings are implemented as GDB commands and are executed in the order listed. For a description of each option and its recommended value, see :ref:`OpenOCD Startup options <ide_debug_configuration_reference>`.
 
-The official Eclipse Embedded CDT documentation also provides a basic introduction to the Startup parameters; see https://eclipse-embed-cdt.github.io/debug/openocd/riscv/ for details.
-
-**Initial Reset** 
-
-Specifies the commands GDB runs during initialization. See the usage of GDB init commands for details; this option generally does not need to be checked.
-
-**Enable Arm Semihosting**
-
-If you need to enable Semihosting during debugging, check this option; you can also add ``arm semihosting enable`` directly to the OpenOCD configuration file. For more details on project configuration and J-Link debugging, see:
+For Semihosting, enable ``Enable Arm Semihosting`` here or add ``arm semihosting enable`` directly to the OpenOCD configuration file. For more details, see:
 
 - :ref:`How to build a project that supports Semihosting <faq_how_to_build_semihosting_project>`
 - :ref:`How to debug a Semihosting-enabled project with J-Link <faq_debug_semihosting_project_with_jlink>`
 
-**Load symbols** 
-
-Uses the GDB ``file`` command so that GDB reads the debug information from the ELF file, allowing GDB to debug correctly. Keep this option checked.
-
-**Load executable** 
-
-Uses the GDB ``load`` command to download the program to the target: GDB downloads the ELF content to the target and sets the PC of the target CPU to the entry address of the current ELF. If you are debugging a program in RAM (such as LM), keep this option checked. If you are debugging a program in Flash, check whether OpenOCD supports Flash programming and whether the current debug session needs to reprogram the Flash: if both are true, check this option; otherwise, leave it unchecked. This option is not needed for ROM code.
-
-**Debug in Ram** 
-
-If GDB performs actions such as reset after ``load executable``, the CPU boot address may differ from the start address of the ELF file, or the program in RAM may be cleared by the reset. The ELF file must therefore be reloaded after each GDB reset. If you are debugging a program in RAM, this option must be checked.
-
-**Pre-run/Reset** 
-
-Uses the GDB ``monitor reset`` command, which sends a ``reset`` command to OpenOCD. OpenOCD drives the ``nReset`` signal according to the RISC-V Debug Spec, and this signal resets both the ``core`` and the ``peripherals`` (this also depends on the specific implementation, but the RISC-V Debug Spec recommends this behavior, and Nuclei's example SoCs and FPGA implementations follow this spec). After ``reset`` is executed, the CPU's PC is the ``reset_vector`` address, and because all peripherals are reset, the RAM content is also cleared. If you are debugging in RAM and this option is checked, the ``Debug in RAM`` option must also be checked.
+The ``Pre-run/Restart reset`` option issues ``monitor reset``: OpenOCD drives the ``nReset`` signal, which resets the core and usually the peripherals and clears the RAM content. When debugging in RAM with this option enabled, also enable ``Debug in RAM``.
 
 The following figure shows the description of ``nRESET`` in the RISC-V Debug Spec.
 
 |image61|
-
-**Halt** 
-
-Uses the GDB ``monitor halt`` command, which sends a ``halt`` command through OpenOCD after the ``reset`` command, so that the CPU halts immediately after reset. 
-
-**Set Program counter at** 
-
-Uses the GDB ``set $pc`` command to set the PC of the target CPU.
-
-**Set breakpoint at** 
-
-Uses the GDB ``break`` command. The default is the ``main`` function; for a first debug session or when debugging startup code, change it to something else, such as ``_start`` or an absolute address. 
-
-**Continue** 
-
-Uses the GDB ``continue`` command.
 
 
 Debugging the Program on the Prototype Board
@@ -639,6 +1525,7 @@ Example output from UX900 + OpenOCD:
 **Meaning of table columns**
 
 .. list-table::
+   :class: config-table
    :header-rows: 1
 
    * - Column
@@ -1147,3 +2034,51 @@ Flash Erase starts OpenOCD and executes the above commands through its TCL inter
 .. |image92| image:: /asserts/nucleistudio/projectrun/image92.png
 
 .. |image93| image:: /asserts/nucleistudio/projectrun/image93.png
+
+.. |image94| image:: /asserts/nucleistudio/projectrun/image94.png
+
+.. |image95| image:: /asserts/nucleistudio/projectrun/image95.png
+
+.. |image96| image:: /asserts/nucleistudio/projectrun/image96.png
+
+.. |image97| image:: /asserts/nucleistudio/projectrun/image97.png
+
+.. |image98| image:: /asserts/nucleistudio/projectrun/image98.png
+
+.. |image99| image:: /asserts/nucleistudio/projectrun/image99.png
+
+.. |image100| image:: /asserts/nucleistudio/projectrun/image100.png
+
+.. |image101| image:: /asserts/nucleistudio/projectrun/image101.png
+
+.. |image102| image:: /asserts/nucleistudio/projectrun/image102.png
+
+.. |image103| image:: /asserts/nucleistudio/projectrun/image103.png
+
+.. |image104| image:: /asserts/nucleistudio/projectrun/image104.png
+
+.. |image105| image:: /asserts/nucleistudio/projectrun/image105.png
+
+.. |image106| image:: /asserts/nucleistudio/projectrun/image106.png
+
+.. |image107| image:: /asserts/nucleistudio/projectrun/image107.png
+
+.. |image108| image:: /asserts/nucleistudio/projectrun/image108.png
+
+.. |image109| image:: /asserts/nucleistudio/projectrun/image109.png
+
+.. |image110| image:: /asserts/nucleistudio/projectrun/image110.png
+
+.. |image111| image:: /asserts/nucleistudio/projectrun/image111.png
+
+.. |image112| image:: /asserts/nucleistudio/projectrun/image112.png
+
+.. |image113| image:: /asserts/nucleistudio/projectrun/image113.png
+
+.. |image114| image:: /asserts/nucleistudio/projectrun/image114.png
+
+.. |image115| image:: /asserts/nucleistudio/projectrun/image115.png
+
+.. |image116| image:: /asserts/nucleistudio/projectrun/image116.png
+
+.. |image117| image:: /asserts/nucleistudio/projectrun/image117.png

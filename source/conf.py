@@ -98,6 +98,10 @@ html_logo = 'asserts/logo/logo.png'
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
+# Register the custom stylesheet via config (works regardless of how the
+# extension list is overridden on the command line).
+html_css_files = ['css/custom.css']
+
 html_search_language = "en"
 
 html_theme_options = {

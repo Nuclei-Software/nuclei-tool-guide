@@ -1,3 +1,31 @@
 .wy-nav-content {
 max-width: 1000px !important;
 }
+
+/* Respect the :widths: option of config tables: with the default auto layout,
+   browsers ignore <col style="width:..."> and size columns by content. */
+table.config-table {
+table-layout: fixed;
+width: 100%;
+}
+
+/* Override sphinx_rtd_theme's `.wy-table-responsive table td/th {
+   white-space: nowrap }` so cell text wraps within the fixed column width. */
+.wy-table-responsive table.config-table td,
+.wy-table-responsive table.config-table th,
+table.config-table td,
+table.config-table th {
+white-space: normal !important;
+overflow-wrap: break-word !important;
+word-break: break-word !important;
+}
+
+/* Long inline literals (paths, commands) must wrap inside fixed-layout cells
+   instead of overflowing the table. */
+table.config-table code,
+table.config-table tt,
+table.config-table .literal {
+white-space: normal !important;
+overflow-wrap: anywhere !important;
+word-break: break-all !important;
+}
