@@ -3,6 +3,78 @@
 Build a Project in Nuclei Studio
 ================================
 
+Before you build a project, you need to select a build configuration and a toolchain. Build configurations are described in :ref:`Build Configuration <ide_build_configuration>`, and the available toolchains are described in :ref:`Build Tools <ide_build_tools>`.
+
+.. _ide_build_configuration:
+
+Build Configuration
+-------------------
+
+Before building a project, you must select a build configuration. A configuration is a named set of build settings (compiler options, optimization level, and so on). Nuclei Studio creates ``Debug`` and ``Release`` by default, and you can create more configurations for different build purposes.
+
+Only one configuration is active at a time; the active one is the configuration used when you click the build button. In the project ``Properties`` dialog, ``C/C++ Build -> Settings``, the ``Configuration`` drop-down shows the current configuration with an ``[Active]`` marker.
+
+|image31|
+
+Settings Page Overview
+~~~~~~~~~~~~~~~~~~~~~~
+
+The ``C/C++ Build -> Settings`` page is the standard Eclipse CDT settings page; Nuclei Studio adds the RISC-V toolchain entries on it. As shown in the figure above, the page is divided into the following areas.
+
+.. list-table:: Areas of the C/C++ Build Settings page
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Area
+     - Description
+   * - ``Configuration`` drop-down
+     - At the top of the page, it selects which configuration the settings belong to. The active configuration is marked with ``[Active]``. ``Manage Configurations...`` to its right opens the configuration manager described below.
+   * - Tabs
+     - ``Tool Settings`` holds compiler, assembler and linker options and is the tab used most often. ``Toolchains`` shows the toolchain programs and paths (see :ref:`Build Tools <ide_build_tools>`). ``Build Steps``, ``Build Artifact``, ``Binary Parsers``, ``Error Parsers``, ``Devices`` and ``Container Settings`` are standard Eclipse CDT tabs for pre/post-build commands, the output artifact, console parsing and container builds.
+   * - Left settings tree
+     - General groups such as ``Target Processor``, ``Optimization``, ``Warnings`` and ``Debugging``, followed by one group per RISC-V tool: ``GNU RISC-V Cross Assembler``, ``GNU RISC-V Cross C Compiler``, ``GNU RISC-V Cross C++ Compiler``, ``GNU RISC-V Cross Linker``, ``GNU RISC-V Cross Create Flash Image``, ``GNU RISC-V Cross Create Listing`` and ``GNU RISC-V Cross Print Size``. Select a node to show its options on the right.
+   * - Right options pane
+     - Options of the selected node. For ``Target Processor`` these include ``Architecture`` (``-march``), ``Multiply extension (RVM)``, ``Atomic extension (RVA)``, ``Compressed extension (RVC)``, ``Floating point``, ``Other extensions``, ``Integer ABI`` (``-mabi``), ``Floating point ABI``, ``Tuning``, ``Code model``, ``Endian``, ``Small data limit``, ``Align`` and ``Other target flags``. These options correspond to the Core, ARCH / ABI, Tuning and Code Model items of :ref:`Nuclei Settings <ide_projectbuild_settings_tool>`; changing them there is usually easier than editing them one by one here.
+   * - Buttons
+     - ``Restore Defaults`` resets the current configuration to its defaults. ``Apply`` saves the changes and keeps the dialog open, ``Apply and Close`` saves and closes it, and ``Cancel`` discards the changes.
+
+Most build options do not need to be edited here: Nuclei Studio fills them in when the project is created and updates them when you save :ref:`Nuclei Settings <ide_projectbuild_settings_tool>`. Use this page when you need a fine-grained option that Nuclei Settings does not expose.
+
+There are three ways to set the active configuration.
+
+**1. Manage Configurations**
+
+Click ``Manage Configurations...`` next to the ``Configuration`` drop-down. In the dialog, select a configuration and click ``Set Active``. This dialog also lets you ``New...`` additional configurations for multi-configuration builds, as well as ``Delete`` and ``Rename...`` existing ones.
+
+|image32|
+
+.. important::
+
+   After setting a configuration as Active in ``Manage Configurations`` and clicking ``OK``, you must click ``Apply`` again in the ``Properties`` dialog. Only after this second confirmation is the Active setting saved and takes effect. Clicking ``OK`` / ``Apply and Close`` directly in ``Manage Configurations`` does not persist the change.
+
+The steps are shown in the figure below: click ``Set Active`` for the target configuration (1), click ``OK`` (2), and then click ``Apply`` in the ``Properties`` dialog (3).
+
+|image34|
+
+**2. Project context menu**
+
+Right-click the project in the ``Project Explorer`` view and choose ``Build Configurations -> Set Active``, then select the target configuration. This is the quickest way to switch between configurations that already exist.
+
+|image33|
+
+**3. Saving Nuclei Settings**
+
+The ``Nuclei SDK Project Settings Tool`` (now called **Nuclei Settings**) automatically sets the current configuration as Active when you save it, so no separate step is needed. A confirmation dialog reports that the configuration has been set as Active and will be used when building the project.
+
+|image35|
+
+For details about this tool, see :ref:`Nuclei SDK Project Settings Tool <ide_projectbuild_settings_tool>` below.
+
+.. _ide_build_tools:
+
+Build Tools
+-----------
+
 Nuclei Studio supports multiple toolchains, so you can choose a different toolchain when creating a project. Nuclei Studio integrates three compilers—GCC 13, Clang 17, and ZCC Lite—which are ready to use without downloading.
 
 |image1|
@@ -22,9 +94,6 @@ Nuclei Studio 2023.10 and later supports the Clang 17 compiler. The correspondin
 * **Terapines ZCC (zcc)**
 
 Nuclei Studio 2024.06 supports the ZCC compiler. The corresponding package is stored in the ``<NucleiStudio>/toolchain/zcc`` directory. Creating a Terapines ZCC toolchain project requires Nuclei SDK **later than 0.6.0** and can currently be tested through the Nuclei SDK command line.
-
-Build Tools
------------
 
 Nuclei GNU Toolchain
 ~~~~~~~~~~~~~~~~~~~~
@@ -64,6 +133,8 @@ For Terapines ZCC, see: https://products.terapines.com/downloads
 Under ``right-click ->Properties->C/C++ Build->Setting->Toolchains`` on the project, you can see the tools used by the project's toolchain and the path where the toolchain is located. Here you can configure the path of a ZCC compiler you downloaded yourself.
 
 |image7|
+
+.. _ide_projectbuild_settings_tool:
 
 Nuclei SDK Project Settings Tool
 --------------------------------
@@ -217,3 +288,13 @@ After a successful build, a Debug folder is added. The function of each file is 
 .. |image29| image:: /asserts/nucleistudio/projectbuild/image29.png
 
 .. |image30| image:: /asserts/nucleistudio/projectbuild/image30.png
+
+.. |image31| image:: /asserts/nucleistudio/projectbuild/image31.png
+
+.. |image32| image:: /asserts/nucleistudio/projectbuild/image32.png
+
+.. |image33| image:: /asserts/nucleistudio/projectbuild/image33.png
+
+.. |image34| image:: /asserts/nucleistudio/projectbuild/image34.png
+
+.. |image35| image:: /asserts/nucleistudio/projectbuild/image35.png
